@@ -35,7 +35,8 @@ class CustomTheme {
 /// Tema scelto (dispositivo, chiaro, scuro o uno personalizzato) e i temi
 /// personalizzati dell'utente.
 class ThemeChoice {
-  const ThemeChoice({this.mode = ThemeMode.system, this.customId, this.themes = const []});
+  /// Di base l'app è scura; chiaro e "come il dispositivo" restano scelte del profilo.
+  const ThemeChoice({this.mode = ThemeMode.dark, this.customId, this.themes = const []});
 
   final ThemeMode mode;
 
@@ -70,7 +71,7 @@ class ThemeNotifier extends Notifier<ThemeChoice> {
       final j = jsonDecode(raw) as Map<String, dynamic>;
       final user = j['user'] as String?;
       saved = ThemeChoice(
-        mode: ThemeMode.values.asNameMap()[j['mode']] ?? ThemeMode.system,
+        mode: ThemeMode.values.asNameMap()[j['mode']] ?? ThemeMode.dark,
         customId: j['custom'] as String?,
         themes: user == null ? const [] : await _readThemes(user),
       );

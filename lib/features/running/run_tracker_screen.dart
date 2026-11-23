@@ -12,6 +12,7 @@ import '../../core/health/health_sync.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/dot_clock.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/providers.dart';
 import '../../data/running_repository.dart';
@@ -309,9 +310,10 @@ class _RunTrackerScreenState extends ConsumerState<RunTrackerScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          DotClock(
                             formatSeconds(_phase == _Phase.ready || _phase == _Phase.loading ? 0 : _recorder.movingTime(now).inSeconds),
-                            style: Theme.of(context).textTheme.displayMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                            height: 42,
+                            color: AppColors.ink,
                           ),
                           if (_phase == _Phase.paused)
                             Text(tr('In pausa'), style: const TextStyle(color: AppColors.amber, fontWeight: FontWeight.w700)),

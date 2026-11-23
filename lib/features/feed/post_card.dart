@@ -14,10 +14,14 @@ import '../auth/session.dart';
 
 /// Post nel feed: autore, foto, testo, like e commenti.
 class PostCard extends ConsumerStatefulWidget {
-  const PostCard({super.key, required this.post, this.openOnTap = true, this.onChanged, this.onOpen});
+  const PostCard({super.key, required this.post, this.openOnTap = true, this.onChanged, this.onOpen, this.boxed = true});
 
   final Post post;
   final bool openOnTap;
+
+  /// Dentro una card (feed). Nel dettaglio del post è false: niente contenitore,
+  /// l'immagine prende più larghezza.
+  final bool boxed;
 
   /// Di default apre il post a tutto schermo.
   final VoidCallback? onOpen;
@@ -99,10 +103,7 @@ class _PostCardState extends ConsumerState<PostCard> {
     final liked = _post.likeBy(me.username) != null;
     final t = Theme.of(context).textTheme;
 
-    return SoftCard(
-      padding: const EdgeInsets.all(12),
-      onTap: widget.openOnTap ? _open : null,
-      child: Column(
+    final content = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
@@ -157,7 +158,7 @@ class _PostCardState extends ConsumerState<PostCard> {
                 ),
                 const SizedBox(width: 8),
                 _ActionPill(
-                  icon: Icons.chat_bubble_outline_rounded,
+                  icon: Icons.mode_comment_outlined,
                   color: AppColors.inkSoft,
                   label: '${_post.numComments}',
                   onTap: _open,
@@ -166,7 +167,12 @@ class _PostCardState extends ConsumerState<PostCard> {
             ),
           ),
         ],
-      ),
+      );
+    if (!widget.boxed) return content;
+    return SoftCard(
+      padding: const EdgeInsets.all(12),
+      onTap: widget.openOnTap ? _open : null,
+      child: content,
     );
   }
 }

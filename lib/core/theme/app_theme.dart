@@ -102,19 +102,23 @@ class AppPalette {
     mintSoft: LightColors.mintSoft,
   );
 
+  /// Scuro minimal: fondo quasi nero, card grigio scuro senza bordi, testo
+  /// bianco; accento principale [AppColors.signal] e gli accenti colorati
+  /// (blu, lilla, rosa, verde) su icone, schede e card.
   static const dark = AppPalette(
     brightness: Brightness.dark,
-    ink: Color(0xFFEEF0F8),
-    inkSoft: Color(0xFFA9AEC4),
-    muted: Color(0xFF7A7F98),
-    bg: Color(0xFF0D0F1A),
-    card: Color(0xFF181B2B),
-    stroke: Color(0xFF272B3F),
-    onInk: Color(0xFF111322),
-    blueSoft: Color(0xFF1D2A4E),
-    lilacSoft: Color(0xFF29234D),
-    pinkSoft: Color(0xFF3B2039),
-    mintSoft: Color(0xFF16352B),
+    ink: Color(0xFFF5F5F5),
+    inkSoft: Color(0xFFB4B4B4),
+    muted: Color(0xFF7D7D7D),
+    bg: Color(0xFF141414),
+    card: Color(0xFF222222),
+    stroke: Color(0xFF2E2E2E),
+    onInk: Color(0xFF141414),
+    // Fondi tenui degli accenti, scuriti per il fondo quasi nero.
+    blueSoft: Color(0xFF1C2440),
+    lilacSoft: Color(0xFF241F42),
+    pinkSoft: Color(0xFF35202F),
+    mintSoft: Color(0xFF15302A),
   );
 
   static AppPalette of(Brightness brightness) => brightness == Brightness.dark ? dark : light;
@@ -146,7 +150,7 @@ abstract final class AppColors {
 
   /// Card in evidenza (allenamento di oggi, timer della sessione): scura in
   /// entrambi i temi, col testo bianco sopra.
-  static Color get inkCard => isDark ? const Color(0xFF252A41) : _palette.ink;
+  static Color get inkCard => isDark ? const Color(0xFF2A2A2A) : _palette.ink;
 
   /// Colore principale: quello del logo, o l'accento del tema personalizzato.
   static Color get brand => _palette.accent;
@@ -161,6 +165,13 @@ abstract final class AppColors {
   static Color get mintSoft => _palette.mintSoft;
   static const amber = Color(0xFFF2B33D);
   static const danger = Color(0xFFE5484D);
+
+  /// L'unico colore d'accento del tema scuro: l'indaco del logo (lo stesso
+  /// dello splash). Card di oggi, "+", cerca, bollini, pulsante principale.
+  static const signal = Color(0xFF6366F1);
+
+  /// Testo e icone sopra [signal].
+  static const onSignal = Colors.white;
 
   static const brandGradient = LinearGradient(
     colors: [blue, lilac],
@@ -219,11 +230,25 @@ class _AppThemeSyncState extends State<AppThemeSync> {
   }
 }
 
+/// Font dell'app: Open Sans è il principale (testo e titoli), Roboto il
+/// secondario (numeri ed etichette). I timer usano [DotClock], a pallini.
+abstract final class AppFonts {
+  /// Numeri: Roboto con le cifre a larghezza fissa, così non ballano.
+  static TextStyle numbers([TextStyle? style]) => GoogleFonts.roboto(
+        textStyle: style,
+        fontWeight: FontWeight.w700,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  /// Etichette piccole (sezioni secondarie, didascalie dei numeri).
+  static TextStyle label([TextStyle? style]) => GoogleFonts.roboto(textStyle: style);
+}
+
 class AppRadius {
   const AppRadius._();
-  static const sm = 14.0;
-  static const md = 20.0;
-  static const lg = 28.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
 }
 
 class AppShadows {
@@ -265,19 +290,27 @@ ThemeData buildAppTheme([AppPalette p = AppPalette.light]) {
     ),
   );
 
-  final text = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+  // Open Sans per testo e titoli; Roboto (secondario) per le etichette.
+  final text = GoogleFonts.openSansTextTheme(base.textTheme).apply(
     bodyColor: p.ink,
     displayColor: p.ink,
   );
+  TextStyle? heading(TextStyle? s, {FontWeight weight = FontWeight.w800, double spacing = -0.5}) =>
+      s?.copyWith(fontWeight: weight, letterSpacing: spacing, height: 1.1);
+  TextStyle? secondary(TextStyle? s) => s == null ? null : AppFonts.label(s);
 
   return base.copyWith(
     textTheme: text.copyWith(
-      displayLarge: text.displayLarge?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.6, height: 1.05),
-      displayMedium: text.displayMedium?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.4, height: 1.05),
-      displaySmall: text.displaySmall?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1.0, height: 1.1),
-      headlineMedium: text.headlineMedium?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.8),
-      headlineSmall: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.6),
-      titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.4),
+      displayLarge: heading(text.displayLarge, spacing: -1.5),
+      displayMedium: heading(text.displayMedium, spacing: -1.2),
+      displaySmall: heading(text.displaySmall, spacing: -1.0),
+      headlineLarge: heading(text.headlineLarge),
+      headlineMedium: heading(text.headlineMedium),
+      headlineSmall: heading(text.headlineSmall, spacing: -0.3),
+      titleLarge: heading(text.titleLarge, weight: FontWeight.w700, spacing: -0.2),
+      labelLarge: secondary(text.labelLarge),
+      labelMedium: secondary(text.labelMedium),
+      labelSmall: secondary(text.labelSmall),
       titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.2),
       bodyMedium: text.bodyMedium?.copyWith(color: p.inkSoft, height: 1.45),
       bodySmall: text.bodySmall?.copyWith(color: p.muted),
@@ -298,15 +331,15 @@ ThemeData buildAppTheme([AppPalette p = AppPalette.light]) {
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        borderSide: BorderSide(color: p.stroke),
+        borderSide: dark ? BorderSide.none : BorderSide(color: p.stroke),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        borderSide: BorderSide(color: p.stroke),
+        borderSide: dark ? BorderSide.none : BorderSide(color: p.stroke),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        borderSide: const BorderSide(color: AppColors.blue, width: 1.4),
+        borderSide: BorderSide(color: dark ? AppColors.signal : AppColors.blue, width: 1.4),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -315,11 +348,12 @@ ThemeData buildAppTheme([AppPalette p = AppPalette.light]) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: p.ink,
-        foregroundColor: p.onInk,
-        minimumSize: const Size.fromHeight(58),
-        shape: const StadiumBorder(),
-        textStyle: text.titleMedium,
+        // Nel tema scuro il pulsante principale è dell'unico accento.
+        backgroundColor: dark ? AppColors.signal : p.ink,
+        foregroundColor: dark ? AppColors.onSignal : p.onInk,
+        minimumSize: const Size.fromHeight(56),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
+        textStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -327,22 +361,22 @@ ThemeData buildAppTheme([AppPalette p = AppPalette.light]) {
         foregroundColor: p.ink,
         backgroundColor: p.card,
         minimumSize: const Size.fromHeight(52),
-        side: BorderSide(color: p.stroke),
-        shape: const StadiumBorder(),
+        side: dark ? BorderSide.none : BorderSide(color: p.stroke),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
         textStyle: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.blue,
-        textStyle: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+        foregroundColor: dark ? AppColors.signal : AppColors.blue,
+        textStyle: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
       ),
     ),
     chipTheme: base.chipTheme.copyWith(
       backgroundColor: p.card,
       selectedColor: p.ink,
-      side: BorderSide(color: p.stroke),
-      shape: const StadiumBorder(),
+      side: dark ? BorderSide.none : BorderSide(color: p.stroke),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
       labelStyle: text.labelLarge?.copyWith(color: p.ink),
       secondaryLabelStyle: text.labelLarge?.copyWith(color: p.onInk),
       checkmarkColor: p.onInk,
@@ -366,6 +400,6 @@ ThemeData buildAppTheme([AppPalette p = AppPalette.light]) {
     dialogTheme: DialogThemeData(backgroundColor: p.card, surfaceTintColor: Colors.transparent),
     popupMenuTheme: PopupMenuThemeData(color: p.card, surfaceTintColor: Colors.transparent),
     iconTheme: IconThemeData(color: p.ink),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.blue),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: dark ? AppColors.signal : AppColors.blue),
   );
 }

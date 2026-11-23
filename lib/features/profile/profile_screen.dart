@@ -424,7 +424,7 @@ class _Counter extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Column(
         children: [
-          Text(value, style: Theme.of(context).textTheme.titleLarge),
+          Text(value, style: AppFonts.numbers(Theme.of(context).textTheme.titleLarge)),
           Text(label, style: TextStyle(color: AppColors.muted, fontSize: 12)),
         ],
       ),

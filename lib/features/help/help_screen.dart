@@ -9,7 +9,7 @@ import '../../core/widgets/ui.dart';
 import '../share/share_links.dart';
 
 /// Aiuto: la guida da rivedere, le domande più comuni e come scriverci.
-/// Si apre dal punto di domanda in Oggi e dal profilo.
+/// Si apre dal profilo.
 class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
 

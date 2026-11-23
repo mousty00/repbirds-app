@@ -81,7 +81,7 @@ class _Title extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-        child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+        child: Text(text, style: Theme.of(context).textTheme.headlineSmall),
       );
 }
 
@@ -105,13 +105,14 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = highlight ? Colors.white : AppColors.mint;
+    final bg = highlight ? AppColors.mint : AppColors.mint.withValues(alpha: 0.15);
     return SizedBox(
       width: 200,
       child: Material(
-        color: highlight ? AppColors.mint : AppColors.mint.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(28),
+        color: bg,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         child: InkWell(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(18),
@@ -122,7 +123,7 @@ class _PlanCard extends StatelessWidget {
                 const Spacer(),
                 Text(when != null ? formatDayTime(when!.toLocal()) : tr('Da programmare'),
                     style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 12)),
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontSize: 18, fontWeight: FontWeight.w800)),
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: fg)),
                 Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg.withValues(alpha: 0.75))),
               ],
             ),

@@ -672,7 +672,7 @@ const en = <String, String>{
   'Le tue schede e la corsa. Avvia una scheda e l\'app ti guida serie per serie con il recupero, oppure registra una corsa con il GPS.': 'Your workouts and running. Start a workout and the app guides you set by set with rest timers, or record a run with GPS.',
   'I tuoi gruppi e il feed degli amici. Organizza una sessione, invita gli altri e partite tutti dallo stesso istante.': 'Your groups and your friends\' feed. Plan a session, invite the others and all start at the same moment.',
   'Dal pulsante + al centro della barra crei schede, esercizi, percorsi, gruppi e post.': 'Use the + button in the middle of the bar to create workouts, exercises, routes, groups and posts.',
-  'Lo storico degli allenamenti, i tuoi post e le impostazioni: tema, lingua e suoni. Se ti serve una mano, tocca il punto di domanda in Oggi.': 'Your workout history, your posts and settings: theme, language and sounds. If you need a hand, tap the question mark in Today.',
+  'Lo storico degli allenamenti, i tuoi post e le impostazioni: tema, lingua e suoni. Se ti serve una mano, apri Aiuto dalle impostazioni.': 'Your workout history, your posts and settings: theme, language and sounds. If you need a hand, open Help from the settings.',
   'Pagina {n} di {tot}': 'Page {n} of {tot}',
   'Avanti': 'Next',
   'Iniziamo': 'Let\'s go',

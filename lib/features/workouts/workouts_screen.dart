@@ -119,7 +119,7 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
                         padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
                         child: Row(
                           children: [
-                            Expanded(child: Text(tr('Allenati'), style: Theme.of(context).textTheme.headlineMedium)),
+                            Expanded(child: Text(tr('Allenati'), style: Theme.of(context).textTheme.displaySmall)),
                             CircleIconButton(icon: Icons.add_rounded, dark: true, tooltip: tr('Nuova scheda'), onTap: () => _create(context)),
                           ],
                         ),
@@ -185,31 +185,34 @@ class _RunCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: AppColors.mint,
+  Widget build(BuildContext context) {
+    const fg = Colors.white;
+    return Material(
+      color: AppColors.mint,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(tr('Corsa'), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
-                      Text(tr('Libera o su un percorso'), style: const TextStyle(color: Colors.white70)),
-                    ],
-                  ),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(tr('Corsa'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: fg)),
+                    Text(tr('Libera o su un percorso'), style: TextStyle(color: fg.withValues(alpha: 0.7))),
+                  ],
                 ),
-                const Icon(Icons.directions_run_rounded, color: Colors.white, size: 34),
-              ],
-            ),
+              ),
+              const Icon(Icons.directions_run_rounded, color: fg, size: 34),
+            ],
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 /// Card scheda con colore pastello a rotazione.
@@ -237,7 +240,7 @@ class WorkoutCard extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.12),
+              color: accent.withValues(alpha: AppColors.isDark ? 0.18 : 0.12),
               borderRadius: BorderRadius.circular(18),
             ),
             child: Icon(Icons.fitness_center_rounded, color: accent),
@@ -252,7 +255,7 @@ class WorkoutCard extends StatelessWidget {
                     Flexible(
                       child: Text(
                         workout.name,
-                        style: Theme.of(context).textTheme.titleMedium,
+                        style: Theme.of(context).textTheme.titleLarge,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -277,7 +280,7 @@ class WorkoutCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text('${workout.exercises.length}', style: Theme.of(context).textTheme.titleLarge),
+              Text('${workout.exercises.length}', style: AppFonts.numbers(Theme.of(context).textTheme.headlineMedium)),
               Text(totalSets > 0 ? tr('{count} serie', {'count': totalSets}) : tr('esercizi'),
                   style: TextStyle(color: AppColors.muted, fontSize: 12)),
             ],

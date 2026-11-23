@@ -12,6 +12,7 @@ import '../../core/network/api_exception.dart';
 import '../../core/notifications/rest_alarm.dart';
 import '../../core/sound/sounds.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/dot_clock.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/async_view.dart';
 import '../../core/widgets/skeleton.dart';
@@ -373,11 +374,7 @@ class _WorkoutSessionScreenState extends ConsumerState<WorkoutSessionScreen> wit
                   Expanded(
                     child: resting
                         ? const SizedBox.shrink()
-                        : Text(
-                            formatClock(_elapsed),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()]),
-                          ),
+                        : Center(child: DotClock(formatClock(_elapsed), height: 18, color: AppColors.ink)),
                   ),
                   CircleIconButton(
                     icon: Icons.checklist_rounded,
@@ -488,7 +485,7 @@ class _SetCard extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               '${e.reps}$weight',
-              style: const TextStyle(color: Colors.white, fontSize: 64, fontWeight: FontWeight.w800, height: 1.1),
+              style: AppFonts.numbers(const TextStyle(color: Colors.white, fontSize: 64, height: 1.1)),
             ),
           ),
           Text(tr('ripetizioni'), style: muted),
@@ -533,18 +530,24 @@ class _SetCard extends StatelessWidget {
 class _RestCard extends StatelessWidget {
   const _RestCard({required this.left, required this.total, required this.elapsed});
 
+  static const _restStart = Color(0xFFC2410C);
+  static const _restEnd = Color(0xFFB91C1C);
+
   final int left;
   final int total;
   final Duration elapsed;
 
   @override
   Widget build(BuildContext context) {
-    // giallo mentre riposi, rosso negli ultimi 10 secondi: si capisce senza leggere
-    final ending = left <= 10;
-    final fg = ending ? Colors.white : LightColors.ink;
+    // Arancio scuro all'inizio del recupero, che pian piano diventa rosso
+    // mentre il tempo finisce: si capisce senza leggere. Entrambi abbastanza
+    // scuri per il testo bianco.
+    final t = total > 0 ? (1 - left / total).clamp(0.0, 1.0) : 1.0;
+    final color = Color.lerp(_restStart, _restEnd, Curves.easeIn.transform(t))!;
+    const fg = Colors.white;
     final soft = TextStyle(color: fg.withValues(alpha: 0.75));
     return _BigCard(
-      color: ending ? AppColors.danger : AppColors.amber,
+      color: color,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -552,16 +555,7 @@ class _RestCard extends StatelessWidget {
           const SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
-              formatClock(Duration(seconds: left)),
-              style: TextStyle(
-                color: fg,
-                fontSize: 110,
-                fontWeight: FontWeight.w800,
-                height: 1,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
+            child: DotClock(formatClock(Duration(seconds: left)), height: 96, color: fg),
           ),
           const SizedBox(height: 18),
           SizedBox(
@@ -636,10 +630,12 @@ class _BigCard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
+  // Il colore cambia con una dissolvenza (il recupero scivola dall'arancio al rosso).
+  Widget build(BuildContext context) => AnimatedContainer(
+        duration: const Duration(milliseconds: 900),
         width: double.infinity,
         padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(36)),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.lg)),
         child: child,
       );
 }

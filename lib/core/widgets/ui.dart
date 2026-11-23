@@ -38,7 +38,8 @@ class SoftCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: shape,
-        border: border && color == AppColors.card
+        // Nel tema scuro le card si staccano dal fondo col solo colore, senza bordo.
+        border: border && color == AppColors.card && !AppColors.isDark
             ? Border.all(color: AppColors.stroke.withValues(alpha: 0.7))
             : null,
         boxShadow: AppShadows.soft,
@@ -77,9 +78,11 @@ class CircleIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Nel tema scuro: solo contorno, senza riempimento.
+    final outlined = AppColors.isDark && !dark;
     final button = Material(
-      color: dark ? AppColors.ink : AppColors.card,
-      shape: const CircleBorder(),
+      color: dark ? AppColors.ink : (outlined ? Colors.transparent : AppColors.card),
+      shape: outlined ? CircleBorder(side: BorderSide(color: AppColors.stroke, width: 1.5)) : const CircleBorder(),
       elevation: 0,
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -134,13 +137,18 @@ class CountBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 5),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.blue,
+        color: AppColors.isDark ? AppColors.signal : AppColors.blue,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.card, width: 1.5),
       ),
       child: Text(
         count > 99 ? '99+' : '$count',
-        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700, height: 1),
+        style: TextStyle(
+          color: AppColors.isDark ? AppColors.onSignal : Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          height: 1,
+        ),
       ),
     );
   }
@@ -165,14 +173,14 @@ class PillActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(40),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         boxShadow: AppShadows.float,
       ),
       child: Material(
         color: AppColors.card,
-        shape: const StadiumBorder(),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
         child: InkWell(
-          customBorder: const StadiumBorder(),
+          customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
           onTap: loading ? null : onPressed,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 7, 7, 7),
@@ -184,13 +192,13 @@ class PillActionButton extends StatelessWidget {
                 Container(
                   width: 52,
                   height: 52,
-                  decoration: BoxDecoration(color: AppColors.ink, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: AppColors.isDark ? AppColors.signal : AppColors.ink, borderRadius: BorderRadius.circular(AppRadius.sm)),
                   child: loading
                       ? Padding(
                           padding: const EdgeInsets.all(16),
                           child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onInk),
                         )
-                      : Icon(icon, color: AppColors.onInk),
+                      : Icon(icon, color: AppColors.isDark ? AppColors.onSignal : AppColors.onInk),
                 ),
               ],
             ),
@@ -258,7 +266,7 @@ class UserAvatar extends ConsumerWidget {
     final initials = username.isEmpty ? '?' : username.characters.first.toUpperCase();
     final hasImage = AppImage.supports(imageUrl);
     final color = _palette[username.hashCode.abs() % _palette.length];
-    final initialsView = ColoredBox(color: color, child: Center(child: _Initials(initials, size)));
+    final initialsView = ColoredBox(color: color, child: Center(child: _Initials(initials, size, LightColors.ink)));
     // La foto riempie tutto il cerchio (cover + ritaglio tondo), anche dentro l'anello.
     return Container(
       width: size,
@@ -288,15 +296,16 @@ class UserAvatar extends ConsumerWidget {
 }
 
 class _Initials extends StatelessWidget {
-  const _Initials(this.text, this.size);
+  const _Initials(this.text, this.size, this.color);
 
   final String text;
   final double size;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => Text(
         text,
-        style: TextStyle(fontSize: size * 0.4, fontWeight: FontWeight.w700, color: LightColors.ink),
+        style: TextStyle(fontSize: size * 0.4, fontWeight: FontWeight.w700, color: color),
       );
 }
 
@@ -314,11 +323,17 @@ class SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8, bottom: 12),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
+          // Titoli di sezione in maiuscolo, come le etichette di un tabellone.
+          Expanded(
+            child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+          ),
           if (action != null)
             GestureDetector(
               onTap: onAction,
-              child: Text(action!, style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
+              child: Text(
+                action!,
+                style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600, fontSize: 14),
+              ),
             ),
         ],
       ),
@@ -341,7 +356,7 @@ class IconChip extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: background ?? color.withValues(alpha: 0.12),
+        color: background ?? color.withValues(alpha: AppColors.isDark ? 0.18 : 0.12),
         borderRadius: BorderRadius.circular(size * 0.36),
       ),
       child: Icon(icon, color: color, size: size * 0.5),
@@ -363,7 +378,7 @@ class Tag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -497,7 +512,7 @@ class SearchPill extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 4, 4, 4),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(40),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         boxShadow: AppShadows.soft,
       ),
       child: Row(
@@ -524,8 +539,11 @@ class SearchPill extends StatelessWidget {
           Container(
             width: 46,
             height: 46,
-            decoration: BoxDecoration(color: AppColors.bg, shape: BoxShape.circle),
-            child: Icon(Icons.search_rounded, color: AppColors.ink),
+            decoration: BoxDecoration(
+              color: AppColors.isDark ? AppColors.signal : AppColors.bg,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Icon(Icons.search_rounded, color: AppColors.isDark ? AppColors.onSignal : AppColors.ink),
           ),
         ],
       ),
@@ -643,7 +661,7 @@ class SegmentedPill extends StatelessWidget {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: AppColors.card.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(40),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         boxShadow: AppShadows.soft,
       ),
       child: Row(
@@ -664,7 +682,7 @@ class SegmentedPill extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                     decoration: BoxDecoration(
                       color: i == index ? AppColors.ink : Colors.transparent,
-                      borderRadius: BorderRadius.circular(40),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     alignment: Alignment.center,
                     child: _label(i),
@@ -683,7 +701,7 @@ class SegmentedPill extends StatelessWidget {
       options[i],
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontWeight: FontWeight.w600, color: color),
+      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, letterSpacing: 1, color: color),
     );
     if (icons == null) return text;
     return Row(

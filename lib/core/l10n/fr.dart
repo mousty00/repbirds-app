@@ -672,7 +672,7 @@ const fr = <String, String>{
   'Le tue schede e la corsa. Avvia una scheda e l\'app ti guida serie per serie con il recupero, oppure registra una corsa con il GPS.': 'Tes programmes et la course. Lance un programme et l\'app te guide série par série avec la récupération, ou enregistre une course avec le GPS.',
   'I tuoi gruppi e il feed degli amici. Organizza una sessione, invita gli altri e partite tutti dallo stesso istante.': 'Tes groupes et le fil de tes amis. Organise une séance, invite les autres et commencez tous au même instant.',
   'Dal pulsante + al centro della barra crei schede, esercizi, percorsi, gruppi e post.': 'Avec le bouton + au centre de la barre, tu crées des programmes, des exercices, des parcours, des groupes et des posts.',
-  'Lo storico degli allenamenti, i tuoi post e le impostazioni: tema, lingua e suoni. Se ti serve una mano, tocca il punto di domanda in Oggi.': 'L\'historique de tes entraînements, tes posts et les réglages : thème, langue et sons. Si tu as besoin d\'aide, touche le point d\'interrogation dans Aujourd\'hui.',
+  'Lo storico degli allenamenti, i tuoi post e le impostazioni: tema, lingua e suoni. Se ti serve una mano, apri Aiuto dalle impostazioni.': 'L\'historique de tes entraînements, tes posts et les réglages : thème, langue et sons. Si tu as besoin d\'aide, ouvre Aide depuis les réglages.',
   'Pagina {n} di {tot}': 'Page {n} sur {tot}',
   'Avanti': 'Suivant',
   'Iniziamo': 'C\'est parti',

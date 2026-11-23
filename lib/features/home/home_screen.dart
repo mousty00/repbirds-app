@@ -67,21 +67,18 @@ class HomeScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(greeting(), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
                         Text(
-                          user.firstName?.isNotEmpty == true ? user.firstName! : user.username,
-                          style: t.headlineMedium,
+                          greeting(),
+                          style: TextStyle(color: AppColors.muted, fontSize: 14),
+                        ),
+                        Text(
+                          (user.firstName?.isNotEmpty == true ? user.firstName! : user.username),
+                          style: t.displaySmall,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
                   ),
-                  CircleIconButton(
-                    icon: Icons.help_outline_rounded,
-                    tooltip: tr('Aiuto'),
-                    onTap: () => context.push('/help'),
-                  ),
-                  const SizedBox(width: 10),
                   CircleIconButton(
                     icon: Icons.forum_outlined,
                     badge: chats,
@@ -110,9 +107,8 @@ class HomeScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     _Now(),
+                    _WeekLine(),
                     GymStrip(),
-                    SizedBox(height: 14),
-                    _WeekTiles(),
                   ],
                 ),
               ),
@@ -200,39 +196,53 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const soft = TextStyle(color: Colors.white70);
+    // Blocco pieno ad angoli netti, titolo grande in maiuscolo.
+    final bg = color ?? (AppColors.isDark ? AppColors.signal : AppColors.brand);
+    final onLight = bg.computeLuminance() > 0.25;
+    final fg = onLight ? AppColors.onSignal : Colors.white;
+    final soft = TextStyle(color: fg.withValues(alpha: 0.75), fontWeight: FontWeight.w600);
     return Material(
-      color: color ?? AppColors.brand,
-      borderRadius: BorderRadius.circular(32),
+      color: bg,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
-        borderRadius: BorderRadius.circular(32),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: onCard ?? onTap,
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: soft),
+              Text(
+                label,
+                style: soft.copyWith(fontSize: 13),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.displayMedium?.copyWith(color: fg, fontSize: 40),
+              ),
               const SizedBox(height: 8),
-              Text(title, style: Theme.of(context).textTheme.displaySmall?.copyWith(color: Colors.white)),
-              const SizedBox(height: 6),
               Text(detail, style: soft),
               if (action != null) ...[
-                const SizedBox(height: 28),
+                const SizedBox(height: 22),
                 SizedBox(
                   width: double.infinity,
                   child: Material(
-                    color: Colors.white,
-                    shape: const StadiumBorder(),
+                    color: onLight ? AppColors.onSignal : Colors.white,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                     child: InkWell(
-                      customBorder: const StadiumBorder(),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                       onTap: onTap,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Text(
                           action!,
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: color ?? AppColors.brand, fontWeight: FontWeight.w800, fontSize: 16),
+                          style: TextStyle(
+                            color: onLight ? Colors.white : bg,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                          ),
                         ),
                       ),
                     ),
@@ -247,9 +257,10 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// Tre numeri della settimana; toccandoli si apre lo storico.
-class _WeekTiles extends ConsumerWidget {
-  const _WeekTiles();
+/// La settimana in una riga sola ("2 allenamenti · 1 h 53 min questa
+/// settimana"); toccandola si apre lo storico. La home resta essenziale.
+class _WeekLine extends ConsumerWidget {
+  const _WeekLine();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -259,36 +270,36 @@ class _WeekTiles extends ConsumerWidget {
       final d = h.startedAt?.toLocal();
       return d != null && !d.isBefore(start);
     }).toList();
+    if (week.isEmpty) return const SizedBox(height: 8);
     final minutes = week.fold<int>(0, (a, h) => a + (h.duration?.inMinutes ?? 0));
-    final streak = streakDays(history.map((h) => h.startedAt?.toLocal()).whereType<DateTime>(), DateTime.now());
-
-    Widget tile(String value, String label) => Expanded(
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: SoftCard(
-              radius: 28,
-              padding: const EdgeInsets.all(12),
-              onTap: () => context.push('/history'),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  FittedBox(child: Text(value, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800))),
-                  const SizedBox(height: 2),
-                  Text(label, textAlign: TextAlign.center, maxLines: 2, style: TextStyle(color: AppColors.muted, fontSize: 12)),
-                ],
+    final number = AppFonts.numbers(TextStyle(color: AppColors.ink, fontSize: 15));
+    final soft = TextStyle(color: AppColors.muted, fontSize: 15);
+    return InkWell(
+      onTap: () => context.push('/history'),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: '${week.length} ', style: number),
+                  TextSpan(text: week.length == 1 ? tr('allenamento') : tr('allenamenti'), style: soft),
+                  if (minutes > 0) ...[
+                    TextSpan(text: '  ·  ', style: soft),
+                    TextSpan(text: formatDuration(Duration(minutes: minutes)), style: number),
+                  ],
+                  TextSpan(text: ' ${tr('questa settimana')}', style: soft),
+                ]),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-          ),
-        );
-
-    return Row(
-      children: [
-        tile('${week.length}', week.length == 1 ? tr('allenamento') : tr('allenamenti')),
-        const SizedBox(width: 12),
-        tile(minutes == 0 ? '0' : formatDuration(Duration(minutes: minutes)), tr('questa settimana')),
-        const SizedBox(width: 12),
-        tile('$streak', streak == 1 ? tr('giorno di fila') : tr('giorni di fila')),
-      ],
+            Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+          ],
+        ),
+      ),
     );
   }
 }

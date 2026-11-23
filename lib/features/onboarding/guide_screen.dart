@@ -94,7 +94,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
           icon: Icons.person_rounded,
           color: AppColors.amber,
           title: tr('Profilo'),
-          body: tr('Lo storico degli allenamenti, i tuoi post e le impostazioni: tema, lingua e suoni. Se ti serve una mano, tocca il punto di domanda in Oggi.'),
+          body: tr('Lo storico degli allenamenti, i tuoi post e le impostazioni: tema, lingua e suoni. Se ti serve una mano, apri Aiuto dalle impostazioni.'),
           tab: 3,
         ),
       ];

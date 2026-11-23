@@ -87,7 +87,7 @@ class _TogetherScreenState extends ConsumerState<TogetherScreen> {
                       height: 52,
                       child: Row(
                         children: [
-                          Expanded(child: Text(tr('Insieme'), style: Theme.of(context).textTheme.headlineMedium)),
+                          Expanded(child: Text(tr('Insieme'), style: Theme.of(context).textTheme.displaySmall)),
                           if (!groups)
                             CircleIconButton(icon: Icons.person_search_rounded, tooltip: tr('Cerca'), onTap: () => context.push('/search')),
                         ],

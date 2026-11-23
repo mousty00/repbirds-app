@@ -8,9 +8,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/gym_repository.dart';
 import '../../models/gym.dart';
-import '../gym/gym_courses_screen.dart';
 
-/// Nella Home, per chi ha un abbonamento attivo: la tessera a un tocco e i corsi di oggi.
+/// Nella Home, per chi ha un abbonamento attivo: la tessera a un tocco.
 /// Senza abbonamenti non mostra niente.
 class GymStrip extends ConsumerWidget {
   const GymStrip({super.key});
@@ -23,9 +22,6 @@ class GymStrip extends ConsumerWidget {
     // la tessera NFC resta pronta anche senza aprire la schermata
     final card = active.firstOrNull?.card;
     if (card != null) NfcCard.setCard(card);
-    final today = DateTime.now();
-    final courses = (ref.watch(myCoursesProvider).value ?? const <GymCourse>[]).where((c) => c.isOn(today)).toList()
-      ..sort((a, b) => (a.startTime?.label ?? '').compareTo(b.startTime?.label ?? ''));
     final m = active.firstOrNull ?? memberships.first;
     return Padding(
       padding: const EdgeInsets.only(top: 14),
@@ -60,11 +56,8 @@ class GymStrip extends ConsumerWidget {
               ],
             ),
           ),
-          if (courses.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            SectionHeader(tr('Corsi di oggi')),
-            for (final c in courses) CourseCard(course: c, onTap: () => context.push('/membership')),
-          ],
+          // I corsi di oggi stanno nella schermata della tessera: in home solo
+          // la riga della palestra, per tenerla essenziale.
         ],
       ),
     );

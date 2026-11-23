@@ -129,7 +129,10 @@ class WorkoutDetailScreen extends ConsumerWidget {
                         // tutto quello che conta della scheda in una card grande
                         Container(
                           padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(color: AppColors.brand, borderRadius: BorderRadius.circular(32)),
+                          decoration: BoxDecoration(
+                            color: AppColors.brand,
+                            borderRadius: BorderRadius.circular(AppRadius.lg),
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -232,7 +235,7 @@ class _Metric extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(value, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
+            Text(value, style: AppFonts.numbers(const TextStyle(color: Colors.white, fontSize: 26))),
             Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
           ],
         ),

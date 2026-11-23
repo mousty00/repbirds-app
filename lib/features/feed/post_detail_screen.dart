@@ -27,40 +27,17 @@ class PostDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
-  final _comment = TextEditingController();
-  bool _sending = false;
-
-  @override
-  void dispose() {
-    _comment.dispose();
-    super.dispose();
-  }
-
-  Future<void> _send() async {
-    final text = _comment.text.trim();
-    if (text.isEmpty || _sending) return;
-    setState(() => _sending = true);
-    try {
-      await ref.read(postRepositoryProvider).comment(postId: widget.postId, content: text);
-      _comment.clear();
-      ref.invalidate(postProvider(widget.postId));
-      refreshPosts(ref);
-    } on ApiException catch (e) {
-      if (mounted) showMessage(context, e.message, error: true);
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
-  }
-
-  Future<void> _deleteComment(SimpleComment c) async {
-    if (!await confirm(context, title: tr('Eliminare il commento?'), ok: tr('Elimina'), destructive: true)) return;
-    try {
-      await ref.read(postRepositoryProvider).deleteComment(c.id);
-      ref.invalidate(postProvider(widget.postId));
-      refreshPosts(ref);
-    } on ApiException catch (e) {
-      if (mounted) showMessage(context, e.message, error: true);
-    }
+  /// Commenti in un pannello dal basso: si apre a metà schermo, trascinandolo
+  /// in su arriva a tutto schermo, trascinandolo in giù si chiude.
+  void _openComments() {
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: false,
+      builder: (_) => _CommentsSheet(postId: widget.postId),
+    );
   }
 
   Future<void> _editPost(Post post) async {
@@ -156,33 +133,140 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 onRetry: () => ref.invalidate(postProvider(widget.postId)),
                 loading: const SkeletonList(item: SkeletonPost(), count: 1),
                 data: (p) {
-                  final comments = [...p.comments]
-                    ..sort((a, b) => (a.createdAt ?? DateTime(0)).compareTo(b.createdAt ?? DateTime(0)));
+                  final count = p.comments.length;
                   return ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                    // margini stretti: l'immagine arriva quasi ai bordi
+                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 20),
                     children: [
-                      PostCard(post: p, openOnTap: false),
-                      const SizedBox(height: 20),
-                      SectionHeader(tr('Commenti · {count}', {'count': comments.length})),
-                      if (comments.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Text(tr('Nessun commento. Scrivi il primo!'), style: TextStyle(color: AppColors.muted)),
+                      PostCard(post: p, openOnTap: false, onOpen: _openComments, boxed: false),
+                      const SizedBox(height: 12),
+                      // Anteprima: tocca per aprire i commenti nel pannello.
+                      InkWell(
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        onTap: _openComments,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                          child: Text(
+                            count == 0
+                                ? tr('Nessun commento. Scrivi il primo!')
+                                : tr('Commenti · {count}', {'count': count}),
+                            style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
+                          ),
                         ),
-                      for (final c in comments)
-                        _CommentTile(
-                          comment: c,
-                          // il backend lascia eliminare un commento solo a chi l'ha scritto
-                          canDelete: c.username == me.username,
-                          onDelete: () => _deleteComment(c),
-                          onBlocked: () => ref.invalidate(postProvider(widget.postId)),
-                        ),
+                      ),
                     ],
                   );
                 },
               ),
             ),
-            _CommentComposer(controller: _comment, sending: _sending, onSend: _send),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Il pannello dei commenti: lista che scorre e, in fondo, il campo per
+/// scrivere. Parte a metà schermo e si allarga fino a tutto schermo.
+class _CommentsSheet extends ConsumerStatefulWidget {
+  const _CommentsSheet({required this.postId});
+
+  final String postId;
+
+  @override
+  ConsumerState<_CommentsSheet> createState() => _CommentsSheetState();
+}
+
+class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
+  final _comment = TextEditingController();
+  bool _sending = false;
+
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final text = _comment.text.trim();
+    if (text.isEmpty || _sending) return;
+    setState(() => _sending = true);
+    try {
+      await ref.read(postRepositoryProvider).comment(postId: widget.postId, content: text);
+      _comment.clear();
+      ref.invalidate(postProvider(widget.postId));
+      refreshPosts(ref);
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _deleteComment(SimpleComment c) async {
+    if (!await confirm(context, title: tr('Eliminare il commento?'), ok: tr('Elimina'), destructive: true)) return;
+    try {
+      await ref.read(postRepositoryProvider).deleteComment(c.id);
+      ref.invalidate(postProvider(widget.postId));
+      refreshPosts(ref);
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message, error: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final me = ref.watch(currentUserProvider);
+    final post = ref.watch(postProvider(widget.postId)).value;
+    final comments = [...?post?.comments]
+      ..sort((a, b) => (a.createdAt ?? DateTime(0)).compareTo(b.createdAt ?? DateTime(0)));
+    return Padding(
+      // la tastiera spinge su il campo di testo
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.6,
+        minChildSize: 0.3,
+        maxChildSize: 1,
+        snap: true,
+        snapSizes: const [0.6],
+        shouldCloseOnMinExtent: true,
+        builder: (context, scroll) => Column(
+          children: [
+            Expanded(
+              child: ListView(
+                controller: scroll,
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(color: AppColors.muted, borderRadius: BorderRadius.circular(2)),
+                    ),
+                  ),
+                  SectionHeader(tr('Commenti · {count}', {'count': comments.length})),
+                  if (comments.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(tr('Nessun commento. Scrivi il primo!'), style: TextStyle(color: AppColors.muted)),
+                    ),
+                  for (final c in comments)
+                    _CommentTile(
+                      comment: c,
+                      // il backend lascia eliminare un commento solo a chi l'ha scritto
+                      canDelete: c.username == me.username,
+                      onDelete: () => _deleteComment(c),
+                      onBlocked: () => ref.invalidate(postProvider(widget.postId)),
+                    ),
+                ],
+              ),
+            ),
+            SafeArea(
+              top: false,
+              child: _CommentComposer(controller: _comment, sending: _sending, onSend: _send),
+            ),
           ],
         ),
       ),
@@ -261,7 +345,7 @@ class _CommentTile extends StatelessWidget {
   }
 }
 
-/// Barra di input a pillola con pulsante invio scuro.
+/// Campo del commento con pulsante invio tondo.
 class _CommentComposer extends StatelessWidget {
   const _CommentComposer({required this.controller, required this.sending, required this.onSend});
 
@@ -280,8 +364,7 @@ class _CommentComposer extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               decoration: BoxDecoration(
                 color: AppColors.card,
-                borderRadius: BorderRadius.circular(40),
-                boxShadow: AppShadows.soft,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: TextField(
                 controller: controller,
@@ -305,7 +388,7 @@ class _CommentComposer extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Material(
-            color: AppColors.ink,
+            color: AppColors.isDark ? AppColors.signal : AppColors.ink,
             shape: const CircleBorder(),
             child: InkWell(
               customBorder: const CircleBorder(),
@@ -316,9 +399,9 @@ class _CommentComposer extends StatelessWidget {
                 child: sending
                     ? Padding(
                         padding: const EdgeInsets.all(18),
-                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onInk),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.isDark ? AppColors.onSignal : AppColors.onInk),
                       )
-                    : Icon(Icons.send_rounded, color: AppColors.onInk),
+                    : Icon(Icons.send_rounded, color: AppColors.isDark ? AppColors.onSignal : AppColors.onInk),
               ),
             ),
           ),

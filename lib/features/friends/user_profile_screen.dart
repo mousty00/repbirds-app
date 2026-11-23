@@ -193,7 +193,7 @@ class ProfileHeader extends StatelessWidget {
   }
 }
 
-/// Griglia 3 colonne di anteprime dei post.
+/// Griglia 3 colonne di anteprime dei post, solo le foto.
 class PostGrid extends StatelessWidget {
   const PostGrid({super.key, required this.posts});
 
@@ -213,41 +213,20 @@ class PostGrid extends StatelessWidget {
       itemCount: posts.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
+        mainAxisSpacing: 3,
+        crossAxisSpacing: 3,
       ),
+      // Solo le foto, vicine e appena stondate: like e commenti si vedono
+      // aprendo il post.
       itemBuilder: (_, i) {
         final p = posts[i];
         return GestureDetector(
           onTap: () => context.push('/posts/${p.id}'),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.sm + 2),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                AppImage.supports(p.image)
-                    ? AppImage(p.image!, fallback: _TextTile(text: p.content))
-                    : _TextTile(text: p.content),
-                if (p.numLikes > 0)
-                  Positioned(
-                    left: 6,
-                    bottom: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                      decoration: BoxDecoration(color: Colors.black45, borderRadius: BorderRadius.circular(20)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.favorite_rounded, size: 12, color: Colors.white),
-                          const SizedBox(width: 3),
-                          Text('${p.numLikes}',
-                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            borderRadius: BorderRadius.circular(6),
+            child: AppImage.supports(p.image)
+                ? AppImage(p.image!, fallback: _TextTile(text: p.content))
+                : _TextTile(text: p.content),
           ),
         );
       },

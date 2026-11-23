@@ -168,10 +168,14 @@ class _Bubble extends StatelessWidget {
                             height: 24,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.blue,
+                              color: AppColors.isDark ? AppColors.signal : AppColors.blue,
                               border: Border.all(color: AppColors.bg, width: 2),
                             ),
-                            child: const Icon(Icons.add_rounded, size: 16, color: Colors.white),
+                            child: Icon(
+                              Icons.add_rounded,
+                              size: 16,
+                              color: AppColors.isDark ? AppColors.onSignal : Colors.white,
+                            ),
                           ),
                         ),
                       ),

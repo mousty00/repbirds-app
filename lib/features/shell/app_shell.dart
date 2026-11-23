@@ -54,24 +54,32 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Barra piatta a tutta larghezza, attaccata al fondo, con una riga sopra.
     return Scaffold(
       extendBody: true,
       body: shell,
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.only(bottom: 12),
-        child: Center(
-          heightFactor: 1,
-          child: FloatingNavBar(
-            index: shell.currentIndex,
-            items: _items,
-            avatar: Consumer(
-              builder: (_, ref, _) {
-                final me = ref.watch(sessionProvider).value;
-                return me == null ? const SizedBox.shrink() : UserAvatar(username: me.username, imageUrl: me.image, size: 48);
-              },
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.bg,
+          border: Border(top: BorderSide(color: AppColors.stroke)),
+        ),
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: 4),
+          child: Center(
+            heightFactor: 1,
+            child: FloatingNavBar(
+              index: shell.currentIndex,
+              items: _items,
+              avatar: Consumer(
+                builder: (_, ref, _) {
+                  final me = ref.watch(sessionProvider).value;
+                  return me == null ? const SizedBox.shrink() : UserAvatar(username: me.username, imageUrl: me.image, size: 26);
+                },
+              ),
+              onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+              onCreate: () => showCreateSheet(context),
             ),
-            onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-            onCreate: () => showCreateSheet(context),
           ),
         ),
       ),
@@ -114,44 +122,40 @@ class FloatingNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final middle = items.length ~/ 2;
-    return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: AppColors.card.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(48),
-        border: Border.all(color: AppColors.isDark ? AppColors.stroke : AppColors.card),
-        boxShadow: AppShadows.float,
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < items.length; i++) ...[
             if (onCreate != null && i == middle)
-              Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: Semantics(
-                  label: tr('Crea'),
-                  button: true,
-                  child: GestureDetector(
-                    onTap: onCreate,
-                    child: Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.brand),
-                      child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
+              Semantics(
+                label: tr('Crea'),
+                button: true,
+                child: GestureDetector(
+                  onTap: onCreate,
+                  child: Container(
+                    width: 52,
+                    height: 44,
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.isDark ? AppColors.signal : AppColors.ink,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    child: Icon(
+                      Icons.add_rounded,
+                      color: AppColors.isDark ? AppColors.onSignal : AppColors.onInk,
+                      size: 28,
                     ),
                   ),
                 ),
               ),
-            Padding(
-              padding: EdgeInsets.only(left: i == 0 ? 0 : 6),
-              child: _NavItem(
-                icon: items[i].$1,
-                label: items[i].$2,
-                picture: i == items.length - 1 ? avatar : null,
-                selected: i == index,
-                onTap: () => onTap(i),
-              ),
+            _NavItem(
+              icon: items[i].$1,
+              label: items[i].$2,
+              picture: i == items.length - 1 ? avatar : null,
+              selected: i == index,
+              onTap: () => onTap(i),
             ),
           ],
         ],
@@ -171,33 +175,55 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Voce attiva: icona e scritta piene, con una lineetta sopra.
+    final color = selected ? AppColors.ink : AppColors.muted;
     return Semantics(
       label: label,
       selected: selected,
       button: true,
+      excludeSemantics: true,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          width: selected ? 60 : 52,
-          height: selected ? 60 : 52,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: selected ? AppColors.ink : AppColors.bg,
-            boxShadow: selected
-                ? [BoxShadow(color: AppColors.ink.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))]
-                : null,
+        child: SizedBox(
+          width: 66,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: selected ? 20 : 0,
+                height: 3,
+                margin: const EdgeInsets.only(bottom: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.isDark ? AppColors.signal : AppColors.ink,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              SizedBox(
+                height: 26,
+                child: picture != null
+                    ? Opacity(opacity: selected ? 1 : 0.6, child: picture)
+                    : Icon(icon, color: color, size: 24),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            ],
           ),
-          padding: picture != null ? const EdgeInsets.all(3) : null,
-          child: picture != null
-              ? ClipOval(child: FittedBox(fit: BoxFit.cover, child: picture))
-              : Icon(icon, color: selected ? AppColors.onInk : AppColors.inkSoft, size: 24),
         ),
       ),
     );
   }
 }
 
-/// Spazio in fondo alle liste delle tab per non finire sotto la barra flottante.
-const navBarClearance = 110.0;
+/// Spazio in fondo alle liste delle tab per non finire sotto la barra.
+const navBarClearance = 100.0;
