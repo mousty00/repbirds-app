@@ -208,6 +208,40 @@ class SkeletonGroupCard extends StatelessWidget {
   }
 }
 
+/// Griglia di tile a due colonne (vedi `SliverTileGrid`), col nome sotto.
+class SkeletonTileGrid extends StatelessWidget {
+  const SkeletonTileGrid({super.key, this.count = 4, this.padding = EdgeInsets.zero});
+
+  final int count;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tile() => const Expanded(
+      child: Column(
+        children: [
+          AspectRatio(aspectRatio: 16 / 10, child: Bone(height: null, radius: AppRadius.tile)),
+          SizedBox(height: 8),
+          Bone(width: 70, height: 10),
+        ],
+      ),
+    );
+    return Skeleton(
+      child: Padding(
+        padding: padding,
+        child: Column(
+          children: [
+            for (var r = 0; r < (count + 1) ~/ 2; r++) ...[
+              if (r > 0) const SizedBox(height: 12),
+              Row(children: [tile(), const SizedBox(width: AppSpace.gap), tile()]),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Griglia 3 colonne di `PostGrid`.
 class SkeletonGrid extends StatelessWidget {
   const SkeletonGrid({super.key, this.count = 6});
@@ -219,11 +253,11 @@ class SkeletonGrid extends StatelessWidget {
 
   static Widget _bones(int count) => GridView.count(
     crossAxisCount: 3,
-    mainAxisSpacing: 8,
-    crossAxisSpacing: 8,
+    mainAxisSpacing: 5,
+    crossAxisSpacing: 5,
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
-    children: [for (var i = 0; i < count; i++) const Bone(height: null, radius: AppRadius.sm + 2)],
+    children: [for (var i = 0; i < count; i++) const Bone(height: null, radius: AppRadius.md)],
   );
 }
 

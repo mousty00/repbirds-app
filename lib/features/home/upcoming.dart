@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/providers.dart';
 import '../../models/group.dart';
+import '../../core/widgets/ui.dart';
 import '../friends/notifications_screen.dart';
 
 /// Inviti a cui rispondere e cosa c'è in programma con gli altri (sessioni di
@@ -53,17 +54,18 @@ class Upcoming extends ConsumerWidget {
         if (invites.isNotEmpty) ...[
           _Title(tr('Inviti · {count}', {'count': invites.length})),
           for (final m in invites)
-            Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 10), child: GroupInviteTile(member: m)),
+            Padding(padding: const EdgeInsets.fromLTRB(AppSpace.page, 0, AppSpace.page, AppSpace.gap), child: GroupInviteTile(member: m)),
         ],
         if (planned.isNotEmpty) ...[
           _Title(tr('In programma')),
+          // Fila di tile che scorre di lato, come una riga della home TV.
           SizedBox(
-            height: 150,
+            height: _PlanCard.width * 10 / 16 + 28 * MediaQuery.textScalerOf(context).scale(1),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.page),
               itemCount: planned.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpace.gap),
               itemBuilder: (_, i) => planned[i].$2,
             ),
           ),
@@ -80,7 +82,7 @@ class _Title extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+        padding: const EdgeInsets.fromLTRB(AppSpace.page, 22, AppSpace.page, 10),
         child: Text(text, style: Theme.of(context).textTheme.headlineSmall),
       );
 }
@@ -102,32 +104,33 @@ class _PlanCard extends StatelessWidget {
   final bool highlight;
   final VoidCallback onTap;
 
+  static const width = 172.0;
+
   @override
   Widget build(BuildContext context) {
+    // Tile: icona e ora al centro, il nome sotto. Piena se ci vai, tenue se no.
+    final bg = highlight ? AppColors.mint : AppColors.mint.withValues(alpha: AppColors.isDark ? 0.22 : 0.16);
     final fg = highlight ? Colors.white : AppColors.mint;
-    final bg = highlight ? AppColors.mint : AppColors.mint.withValues(alpha: 0.15);
     return SizedBox(
-      width: 200,
-      child: Material(
+      width: width,
+      child: AppTile(
         color: bg,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, color: fg.withValues(alpha: 0.8)),
-                const Spacer(),
-                Text(when != null ? formatDayTime(when!.toLocal()) : tr('Da programmare'),
-                    style: TextStyle(color: fg.withValues(alpha: 0.75), fontSize: 12)),
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: fg)),
-                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg.withValues(alpha: 0.75))),
-              ],
+        foreground: fg,
+        label: title,
+        semanticLabel: '$title, $subtitle',
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: fg, size: 30),
+            const SizedBox(height: 6),
+            Text(
+              when != null ? formatShortDayTime(when!.toLocal()) : tr('Da programmare'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 12, fontWeight: FontWeight.w600),
             ),
-          ),
+          ],
         ),
       ),
     );

@@ -24,14 +24,13 @@ class GymStrip extends ConsumerWidget {
     if (card != null) NfcCard.setCard(card);
     final m = active.firstOrNull ?? memberships.first;
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SoftCard(
             onTap: () => context.push('/membership'),
-            padding: const EdgeInsets.all(16),
-            radius: AppRadius.md,
+            padding: const EdgeInsets.all(14),
             child: Row(
               children: [
                 IconChip(icon: Icons.badge_rounded, color: m.active ? AppColors.mint : AppColors.muted),
@@ -45,10 +44,9 @@ class GymStrip extends ConsumerWidget {
                         style: const TextStyle(fontWeight: FontWeight.w700),
                         overflow: TextOverflow.ellipsis,
                       ),
-                      Text(
-                        m.active ? tr('Tessera, schede e corsi') : tr('Abbonamento non attivo'),
-                        style: TextStyle(color: AppColors.inkSoft, fontSize: 13),
-                      ),
+                      // Solo il nome: la tessera si capisce dal QR accanto.
+                      if (!m.active)
+                        Text(tr('Abbonamento non attivo'), style: TextStyle(color: AppColors.inkSoft, fontSize: 13)),
                     ],
                   ),
                 ),

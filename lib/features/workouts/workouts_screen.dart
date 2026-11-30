@@ -116,56 +116,54 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
                 child: explore
                     ? TopBar(title: tr('Dalla community'))
                     : Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
-                        child: Row(
-                          children: [
-                            Expanded(child: Text(tr('Allenati'), style: Theme.of(context).textTheme.displaySmall)),
-                            CircleIconButton(icon: Icons.add_rounded, dark: true, tooltip: tr('Nuova scheda'), onTap: () => _create(context)),
-                          ],
-                        ),
+                        padding: const EdgeInsets.fromLTRB(AppSpace.page, 8, AppSpace.page, 16),
+                        child: Text(tr('Allenati'), style: Theme.of(context).textTheme.displaySmall),
                       ),
               ),
-              if (!explore)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  sliver: SliverToBoxAdapter(child: _RunCard(onTap: () => context.push('/running'))),
-                ),
               AsyncView<List<Workout>>(
                 value: workouts,
                 sliver: true,
                 onRetry: () => ref.invalidate(provider),
-                loading: const SkeletonList(
-                  item: SkeletonTile(leading: 56, trailing: true, padding: EdgeInsets.all(18), radius: AppRadius.lg),
-                  count: 4,
-                  spacing: 12,
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                ),
+                loading: const SkeletonTileGrid(padding: EdgeInsets.symmetric(horizontal: AppSpace.page)),
                 data: (list) {
                   final shown = explore ? list.where((w) => w.user?.username != me.username).toList() : list;
-                  if (shown.isEmpty) {
+                  if (shown.isEmpty && explore) {
                     return SliverToBoxAdapter(
                       child: EmptyState(
-                        icon: explore ? Icons.explore_rounded : Icons.assignment_rounded,
-                        title: explore ? tr('Niente da esplorare') : tr('Nessuna scheda'),
-                        message: explore
-                            ? tr('Le schede pubbliche della community appariranno qui.')
-                            : tr('Crea la tua prima scheda: esercizi, serie, giorni e orario.'),
-                        action: explore ? null : tr('Crea scheda'),
-                        onAction: () => _create(context),
+                        icon: Icons.explore_rounded,
+                        title: tr('Niente da esplorare'),
+                        message: tr('Le schede pubbliche della community appariranno qui.'),
                       ),
                     );
                   }
+                  // Griglia di tile: la Corsa, le schede e in fondo "Nuova".
                   return SliverPadding(
-                    padding: EdgeInsets.fromLTRB(20, 0, 20, explore ? 24 : navBarClearance),
-                    sliver: SliverList.separated(
-                      itemCount: shown.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (_, i) => WorkoutCard(
-                        workout: shown[i],
-                        index: i,
-                        showOwner: explore,
-                        onTap: TwoPane.active(context) ? () => setState(() => _open = shown[i].id) : null,
-                      ),
+                    padding: EdgeInsets.fromLTRB(AppSpace.page, 0, AppSpace.page, explore ? 24 : navBarClearance),
+                    sliver: SliverTileGrid(
+                      children: [
+                        if (!explore)
+                          AppTile(
+                            color: AppColors.mint,
+                            icon: Icons.directions_run_rounded,
+                            label: tr('Corsa'),
+                            onTap: () => context.push('/running'),
+                          ),
+                        for (var i = 0; i < shown.length; i++)
+                          WorkoutTile(
+                            workout: shown[i],
+                            index: i,
+                            showOwner: explore,
+                            onTap: TwoPane.active(context) ? () => setState(() => _open = shown[i].id) : null,
+                          ),
+                        if (!explore)
+                          AppTile(
+                            color: AppColors.card,
+                            foreground: AppColors.ink,
+                            icon: Icons.add_rounded,
+                            label: tr('Nuova scheda'),
+                            onTap: () => _create(context),
+                          ),
+                      ],
                     ),
                   );
                 },
@@ -178,115 +176,31 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
   }
 }
 
-/// La Corsa sta qui come una card sola: dentro corsa libera, percorsi e corse fatte.
-class _RunCard extends StatelessWidget {
-  const _RunCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    const fg = Colors.white;
-    return Material(
-      color: AppColors.mint,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(tr('Corsa'), style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: fg)),
-                    Text(tr('Libera o su un percorso'), style: TextStyle(color: fg.withValues(alpha: 0.7))),
-                  ],
-                ),
-              ),
-              const Icon(Icons.directions_run_rounded, color: fg, size: 34),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Card scheda con colore pastello a rotazione.
-class WorkoutCard extends StatelessWidget {
-  const WorkoutCard({super.key, required this.workout, this.index = 0, this.showOwner = false, this.onTap});
+/// Una scheda come tile: colore a rotazione, il bilanciere al centro e il
+/// nome sotto. Giorni, esercizi e serie si vedono aprendo la scheda.
+class WorkoutTile extends StatelessWidget {
+  const WorkoutTile({super.key, required this.workout, this.index = 0, this.showOwner = false, this.onTap});
 
   final Workout workout;
   final int index;
+
+  /// Nelle schede della community: sotto c'è anche di chi è.
   final bool showOwner;
 
   /// Di default apre la scheda a tutto schermo.
   final VoidCallback? onTap;
 
-  static const _accents = [AppColors.blue, AppColors.lilac, AppColors.pink, AppColors.mint];
+  static const _accents = [AppColors.blue, AppColors.lilac, AppColors.pink, AppColors.amber];
 
   @override
   Widget build(BuildContext context) {
-    final accent = _accents[index % _accents.length];
-    final totalSets = workout.exercises.fold<int>(0, (a, e) => a + e.sets);
-    return SoftCard(
+    final owner = showOwner ? workout.user?.username : null;
+    return AppTile(
+      color: _accents[index % _accents.length],
+      icon: Icons.fitness_center_rounded,
+      corner: workout.isPublic && !showOwner ? Icons.public_rounded : null,
+      label: owner != null ? '${workout.name} · @$owner' : workout.name,
       onTap: onTap ?? () => context.push('/workout/${workout.id}'),
-      child: Row(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: AppColors.isDark ? 0.18 : 0.12),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Icon(Icons.fitness_center_rounded, color: accent),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        workout.name,
-                        style: Theme.of(context).textTheme.titleLarge,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (workout.isPublic) ...[
-                      const SizedBox(width: 6),
-                      Icon(Icons.public_rounded, size: 15, color: AppColors.muted),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  showOwner && workout.user != null
-                      ? tr('@{username} · {count} esercizi', {'username': workout.user!.username, 'count': workout.exercises.length})
-                      : '${weekdaysLabel(workout.dayOfWeek)}${workout.startTime != null ? ' · ${workout.startTime!.label}' : ''}',
-                  style: TextStyle(color: AppColors.inkSoft, fontSize: 13),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text('${workout.exercises.length}', style: AppFonts.numbers(Theme.of(context).textTheme.headlineMedium)),
-              Text(totalSets > 0 ? tr('{count} serie', {'count': totalSets}) : tr('esercizi'),
-                  style: TextStyle(color: AppColors.muted, fontSize: 12)),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

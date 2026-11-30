@@ -213,17 +213,17 @@ class PostGrid extends StatelessWidget {
       itemCount: posts.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        mainAxisSpacing: 3,
-        crossAxisSpacing: 3,
+        mainAxisSpacing: 5,
+        crossAxisSpacing: 5,
       ),
-      // Solo le foto, vicine e appena stondate: like e commenti si vedono
-      // aprendo il post.
+      // Solo le foto, vicine e con gli angoli tondi delle tile: like e
+      // commenti si vedono aprendo il post.
       itemBuilder: (_, i) {
         final p = posts[i];
         return GestureDetector(
           onTap: () => context.push('/posts/${p.id}'),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             child: AppImage.supports(p.image)
                 ? AppImage(p.image!, fallback: _TextTile(text: p.content))
                 : _TextTile(text: p.content),

@@ -73,7 +73,7 @@ class StoriesBar extends ConsumerWidget {
       height: 96,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.page),
         children: [
           _Bubble(
             username: me.username,
