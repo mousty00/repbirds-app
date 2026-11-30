@@ -244,11 +244,27 @@ abstract final class AppFonts {
   static TextStyle label([TextStyle? style]) => GoogleFonts.roboto(textStyle: style);
 }
 
+/// Angoli belli tondi, come le tile di una home TV.
 class AppRadius {
   const AppRadius._();
-  static const sm = 8.0;
-  static const md = 12.0;
-  static const lg = 16.0;
+  static const sm = 12.0;
+  static const md = 16.0;
+  static const lg = 22.0;
+
+  /// Tile della griglia (schede, gruppi, in programma).
+  static const tile = 20.0;
+}
+
+/// Spaziature della griglia a tile: margine laterale e distanza fra le tile,
+/// stretta così gli elementi stanno vicini.
+class AppSpace {
+  const AppSpace._();
+
+  /// Margine laterale delle schermate principali.
+  static const page = 16.0;
+
+  /// Distanza fra due tile.
+  static const gap = 10.0;
 }
 
 class AppShadows {

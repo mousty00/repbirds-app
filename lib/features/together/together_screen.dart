@@ -80,7 +80,7 @@ class _TogetherScreenState extends ConsumerState<TogetherScreen> {
                 surfaceTintColor: Colors.transparent,
                 scrolledUnderElevation: 0,
                 toolbarHeight: 140,
-                titleSpacing: 20,
+                titleSpacing: AppSpace.page,
                 title: Column(
                   children: [
                     SizedBox(
@@ -99,8 +99,8 @@ class _TogetherScreenState extends ConsumerState<TogetherScreen> {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, navBarClearance),
-                sliver: SliverList.list(children: [if (groups) ..._groups() else _feed()]),
+                padding: const EdgeInsets.fromLTRB(AppSpace.page, 8, AppSpace.page, navBarClearance),
+                sliver: groups ? _groups() : SliverList.list(children: [_feed()]),
               ),
             ],
           ),
@@ -109,34 +109,54 @@ class _TogetherScreenState extends ConsumerState<TogetherScreen> {
     );
   }
 
-  List<Widget> _groups() {
+  /// I gruppi come griglia di tile, col nome sotto; in fondo "Nuovo gruppo".
+  Widget _groups() {
     final value = ref.watch(groupsProvider);
     final all = value.value ?? const <WorkoutGroup>[];
     final shown = all.where((g) => g.name.toLowerCase().contains(_q)).toList();
     if (value.isLoading && all.isEmpty) {
-      return const [SkeletonList(count: 3, padding: EdgeInsets.zero)];
+      return const SliverToBoxAdapter(child: SkeletonTileGrid());
     }
     if (all.isEmpty) {
-      return [
-        EmptyState(
+      return SliverToBoxAdapter(
+        child: EmptyState(
           icon: Icons.groups_rounded,
           title: tr('Nessun gruppo'),
           message: tr('Crea un allenamento di gruppo e invita i tuoi amici.'),
           action: tr('Nuovo gruppo'),
           onAction: () => context.push('/group/new'),
         ),
-      ];
+      );
     }
-    return [
-      SearchPill(controller: _search, hint: tr('Cerca nei tuoi gruppi'), onChanged: (v) => setState(() => _q = v.trim().toLowerCase())),
-      const SizedBox(height: 14),
-      if (shown.isEmpty) EmptyState(icon: Icons.search_off_rounded, title: tr('Nessun risultato')),
-      for (final g in shown)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: _GroupRow(group: g, onTap: _opener(GroupDetailScreen(key: ValueKey(g.id), groupId: g.id))),
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: SearchPill(controller: _search, hint: tr('Cerca nei tuoi gruppi'), onChanged: (v) => setState(() => _q = v.trim().toLowerCase())),
+          ),
         ),
-    ];
+        if (shown.isEmpty) SliverToBoxAdapter(child: EmptyState(icon: Icons.search_off_rounded, title: tr('Nessun risultato'))),
+        SliverTileGrid(
+          children: [
+            for (var i = 0; i < shown.length; i++)
+              _GroupTile(
+                group: shown[i],
+                index: i,
+                onTap: _opener(GroupDetailScreen(key: ValueKey(shown[i].id), groupId: shown[i].id)),
+              ),
+            if (_q.isEmpty)
+              AppTile(
+                color: AppColors.card,
+                foreground: AppColors.ink,
+                icon: Icons.add_rounded,
+                label: tr('Nuovo gruppo'),
+                onTap: () => context.push('/group/new'),
+              ),
+          ],
+        ),
+      ],
+    );
   }
 
   Widget _feed() => AsyncView<List<Post>>(
@@ -163,36 +183,23 @@ class _TogetherScreenState extends ConsumerState<TogetherScreen> {
       );
 }
 
-class _GroupRow extends StatelessWidget {
-  const _GroupRow({required this.group, this.onTap});
+/// Un gruppo come tile: colore a rotazione, l'icona al centro, il nome sotto.
+class _GroupTile extends StatelessWidget {
+  const _GroupTile({required this.group, required this.index, this.onTap});
 
   final WorkoutGroup group;
+  final int index;
   final VoidCallback? onTap;
+
+  static const _colors = [AppColors.lilac, AppColors.blue, AppColors.mint, AppColors.pink];
 
   @override
   Widget build(BuildContext context) {
-    final people = 1 + group.acceptedMembers.length;
-    return SoftCard(
-      padding: const EdgeInsets.all(14),
-      radius: AppRadius.md + 2,
+    return AppTile(
+      color: _colors[index % _colors.length],
+      icon: Icons.groups_rounded,
+      label: group.name,
       onTap: onTap ?? () => context.push('/group/${group.id}'),
-      child: Row(
-        children: [
-          const IconChip(icon: Icons.groups_rounded, color: AppColors.lilac),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(group.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
-                Text(people == 1 ? tr('{n} persona', {'n': 1}) : tr('{n} persone', {'n': people}),
-                    style: TextStyle(color: AppColors.muted, fontSize: 12)),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right_rounded, color: AppColors.muted),
-        ],
-      ),
     );
   }
 }

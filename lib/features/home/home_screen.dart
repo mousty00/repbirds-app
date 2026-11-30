@@ -58,7 +58,7 @@ class HomeScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(0, 8, 0, navBarClearance),
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.page),
                 child: Column(
                   children: [
               Row(
@@ -103,8 +103,9 @@ class HomeScreen extends ConsumerWidget {
               const StoriesBar(),
               const SizedBox(height: 12),
               const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
+                padding: EdgeInsets.symmetric(horizontal: AppSpace.page),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _Now(),
                     _WeekLine(),

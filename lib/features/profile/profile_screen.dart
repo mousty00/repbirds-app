@@ -305,7 +305,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               await ref.read(sessionProvider.notifier).reloadProfile();
             },
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, navBarClearance),
+              padding: const EdgeInsets.fromLTRB(AppSpace.page, 8, AppSpace.page, navBarClearance),
               children: [
                 Row(
                   children: [

@@ -56,6 +56,146 @@ class SoftCard extends StatelessWidget {
   }
 }
 
+/// Tile a tinta unita come quelle di una home TV: angoli tondi, un'icona al
+/// centro e niente testo sopra. Il nome, se c'è, sta piccolo sotto la tile.
+/// Premuta si rimpicciolisce appena, come una tile che prende il fuoco.
+class AppTile extends StatefulWidget {
+  const AppTile({
+    super.key,
+    required this.color,
+    this.icon,
+    this.child,
+    this.label,
+    this.onTap,
+    this.aspectRatio = 16 / 10,
+    this.foreground,
+    this.corner,
+    this.semanticLabel,
+  });
+
+  /// Colore della tile.
+  final Color color;
+
+  /// Icona al centro; in alternativa [child].
+  final IconData? icon;
+  final Widget? child;
+
+  /// Nome sotto la tile, una riga sola.
+  final String? label;
+  final VoidCallback? onTap;
+  final double aspectRatio;
+
+  /// Colore dell'icona: di default bianco, o quasi nero se la tile è chiara.
+  final Color? foreground;
+
+  /// Piccolo segno in alto a destra (es. scheda pubblica).
+  final IconData? corner;
+
+  /// Per i lettori di schermo, se la tile non ha [label].
+  final String? semanticLabel;
+
+  /// Colore del contenuto sopra [color].
+  static Color onColor(Color color) => color.computeLuminance() > 0.4 ? LightColors.ink : Colors.white;
+
+  @override
+  State<AppTile> createState() => _AppTileState();
+}
+
+class _AppTileState extends State<AppTile> {
+  bool _down = false;
+
+  void _press(bool v) {
+    if (widget.onTap != null && _down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = widget.foreground ?? AppTile.onColor(widget.color);
+    final shape = BorderRadius.circular(AppRadius.tile);
+    final tile = AnimatedScale(
+      scale: _down ? 0.96 : 1,
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
+      child: AspectRatio(
+        aspectRatio: widget.aspectRatio,
+        child: Material(
+          color: widget.color,
+          borderRadius: shape,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: widget.onTap,
+            onHighlightChanged: _press,
+            child: Stack(
+              children: [
+                Center(child: widget.child ?? (widget.icon == null ? null : Icon(widget.icon, color: fg, size: 36))),
+                if (widget.corner != null)
+                  Positioned(top: 10, right: 10, child: Icon(widget.corner, size: 15, color: fg.withValues(alpha: 0.7))),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return Semantics(
+      button: widget.onTap != null,
+      label: widget.label ?? widget.semanticLabel,
+      excludeSemantics: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          tile,
+          if (widget.label != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+              child: Text(
+                widget.label!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.inkSoft, fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Griglia di [AppTile] a due colonne (tre o più su schermi larghi), con le
+/// tile vicine. Da usare dentro una [CustomScrollView].
+class SliverTileGrid extends StatelessWidget {
+  const SliverTileGrid({super.key, required this.children, this.labels = true});
+
+  final List<Widget> children;
+
+  /// Se le tile hanno il nome sotto: serve un po' più di altezza per riga.
+  final bool labels;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.crossAxisExtent;
+        final columns = width >= 560 ? 3 : 2;
+        final tileWidth = (width - AppSpace.gap * (columns - 1)) / columns;
+        // Il nome sotto: una riga di testo a 13 (con l'ingrandimento di sistema) e lo stacco.
+        final label = labels ? MediaQuery.textScalerOf(context).scale(13) * 1.4 + 8 : 0;
+        final tileHeight = tileWidth * 10 / 16 + label;
+        return SliverGrid(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisSpacing: labels ? 8 : AppSpace.gap,
+            crossAxisSpacing: AppSpace.gap,
+            mainAxisExtent: tileHeight,
+          ),
+          delegate: SliverChildListDelegate(children),
+        );
+      },
+    );
+  }
+}
+
 /// Pulsante circolare bianco (campanella, +, indietro…).
 class CircleIconButton extends StatelessWidget {
   const CircleIconButton({
